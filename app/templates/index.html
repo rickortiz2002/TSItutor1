@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Home - TSI Practice Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="text-center mb-5">
+            <h1 class="display-4 text-primary">
+                <i class="bi bi-mortarboard-fill"></i>
+                TSI Practice Application
+            </h1>
+            <p class="lead">
+                Texas Success Initiative Assessment practice exams and preparation
+            </p>
+        </div>
+
+        {% if current_user.is_authenticated %}
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-primary">
+                    <div class="card-body text-center">
+                        <i class="bi bi-speedometer2 display-4 text-primary mb-3"></i>
+                        <h5 class="card-title">Dashboard</h5>
+                        <p class="card-text">View your progress and analytics</p>
+                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+            
+            {% if current_user.role == 'student' %}
+            <div class="col-md-4">
+                <div class="card h-100 border-success">
+                    <div class="card-body text-center">
+                        <i class="bi bi-journal-check display-4 text-success mb-3"></i>
+                        <h5 class="card-title">Take Exam</h5>
+                        <p class="card-text">Start a practice exam session</p>
+                        <a href="{{ url_for('main.exam_list') }}" class="btn btn-success">Browse Exams</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border-info">
+                    <div class="card-body text-center">
+                        <i class="bi bi-lightbulb display-4 text-info mb-3"></i>
+                        <h5 class="card-title">Practice</h5>
+                        <p class="card-text">Get personalized practice recommendations</p>
+                        <a href="{{ url_for('main.practice') }}" class="btn btn-info">Start Practice</a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if current_user.role in ['instructor', 'admin'] %}
+            <div class="col-md-4">
+                <div class="card h-100 border-warning">
+                    <div class="card-body text-center">
+                        <i class="bi bi-bar-chart display-4 text-warning mb-3"></i>
+                        <h5 class="card-title">Analytics</h5>
+                        <p class="card-text">View detailed performance analytics</p>
+                        <a href="{{ url_for('main.analytics') }}" class="btn btn-warning">View Analytics</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border-secondary">
+                    <div class="card-body text-center">
+                        <i class="bi bi-people display-4 text-secondary mb-3"></i>
+                        <h5 class="card-title">Management</h5>
+                        <p class="card-text">Manage users and content</p>
+                        <a href="{{ url_for('main.admin_panel') }}" class="btn btn-secondary">Admin Panel</a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="mt-5">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Welcome, {{ current_user.get_profile().get('name', 'User') }}!</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Role:</strong> {{ current_user.role.title() }}</p>
+                    <p><strong>Tenant:</strong> {{ current_user.tenant.name }}</p>
+                    <p><strong>Last Login:</strong> {{ current_user.last_login.strftime('%Y-%m-%d %H:%M') if current_user.last_login else 'First time login' }}</p>
+                </div>
+            </div>
+        </div>
+        
+        {% else %}
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-shield-lock text-primary"></i>
+                            FERPA Compliant
+                        </h5>
+                        <p class="card-text">
+                            Full compliance with FERPA regulations including data encryption, 
+                            consent management, and audit logging.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-cpu text-success"></i>
+                            AI-Powered Learning
+                        </h5>
+                        <p class="card-text">
+                            Intelligent practice recommendations based on performance data 
+                            and personalized learning paths.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-graph-up text-warning"></i>
+                            Advanced Analytics
+                        </h5>
+                        <p class="card-text">
+                            Comprehensive performance tracking and analytics for students, 
+                            instructors, and administrators.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-building text-info"></i>
+                            Multi-Tenant
+                        </h5>
+                        <p class="card-text">
+                            Support for multiple institutions with complete data isolation 
+                            and tenant-specific customization.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-5">
+            <h3>Ready to Get Started?</h3>
+            <p class="lead">Login to access your personalized exam platform</p>
+            <a href="{{ url_for('main.login_form') }}" class="btn btn-primary btn-lg">
+                <i class="bi bi-box-arrow-in-right"></i> Login Now
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title">System Status</h5>
+                <dl class="row">
+                    <dt class="col-sm-4">Platform Version:</dt>
+                    <dd class="col-sm-8">1.0.0</dd>
+                    
+                    <dt class="col-sm-4">Available Exams:</dt>
+                    <dd class="col-sm-8">Mathematics Fundamentals, General Science</dd>
+                    
+                    <dt class="col-sm-4">Security Features:</dt>
+                    <dd class="col-sm-8">Data Encryption, OAuth2/SAML, Rate Limiting</dd>
+                    
+                    <dt class="col-sm-4">Compliance:</dt>
+                    <dd class="col-sm-8">FERPA Compliant with Full Audit Logging</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

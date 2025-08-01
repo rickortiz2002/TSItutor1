@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - TSI Practice Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="bi bi-speedometer2"></i>
+                Admin Dashboard
+            </h2>
+            <div class="btn-group" role="group">
+                <a href="{{ url_for('admin.create_exam_page') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Create Exam
+                </a>
+                <a href="{{ url_for('admin.create_student_page') }}" class="btn btn-success">
+                    <i class="bi bi-person-plus"></i> Create Student
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ stats.total_users }}</h4>
+                        <p class="card-text">Total Users</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-people fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ stats.total_exams }}</h4>
+                        <p class="card-text">Total Exams</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-file-earmark-text fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ stats.total_results }}</h4>
+                        <p class="card-text">Exam Results</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-graph-up fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ stats.recent_results|length }}</h4>
+                        <p class="card-text">Recent Tests</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-clock-history fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightning"></i>
+                    Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="d-grid">
+                            <a href="{{ url_for('admin.manage_exams') }}" class="btn btn-outline-primary">
+                                <i class="bi bi-file-earmark-text"></i> Manage Exams
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-grid">
+                            <a href="{{ url_for('admin.manage_students') }}" class="btn btn-outline-success">
+                                <i class="bi bi-people"></i> Manage Students
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-grid">
+                            <a href="{{ url_for('main.dashboard_page') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to Main Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+{% if stats.recent_results %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-activity"></i>
+                    Recent Exam Results
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Exam</th>
+                                <th>Score</th>
+                                <th>Status</th>
+                                <th>Completed</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in stats.recent_results %}
+                            <tr>
+                                <td>
+                                    {% set profile = result.user.get_profile() %}
+                                    {{ profile.get('name', 'N/A') }}
+                                </td>
+                                <td>{{ result.exam.name }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if result.passed else 'warning' }}">
+                                        {{ "{:.1f}".format(result.score) }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if result.passed %}
+                                        <span class="badge bg-success">Passed</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Needs Improvement</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ result.completed_at.strftime("%Y-%m-%d %H:%M") if result.completed_at else 'N/A' }}</td>
+                                <td>
+                                    <a href="{{ url_for('admin.view_student', user_id=result.user.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- FERPA Compliance Notice -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <h6><i class="bi bi-shield-check"></i> FERPA Compliance Notice</h6>
+            <p class="mb-0">
+                All administrative actions are logged for FERPA compliance. 
+                Student data is encrypted and access is monitored. 
+                Only use this interface for legitimate educational purposes.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

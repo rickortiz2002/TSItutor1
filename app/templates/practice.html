@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Practice Exams - FERPA Practice Exam Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="bi bi-lightbulb"></i>
+                Practice Exams
+            </h2>
+            <a href="{{ url_for('main.dashboard_page') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if exams %}
+<div class="row g-4">
+    {% for exam in exams %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-journal-check"></i>
+                    {{ exam.name }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ exam.description }}</p>
+                
+                <div class="mb-3">
+                    <small class="text-muted">
+                        <i class="bi bi-book"></i> Subject: {{ exam.subject }}<br>
+                        <i class="bi bi-clock"></i> Duration: {{ exam.duration_minutes }} minutes<br>
+                        <i class="bi bi-question-circle"></i> Questions: {{ exam.questions.count() }}<br>
+                        <i class="bi bi-trophy"></i> Passing Score: {{ exam.passing_score }}%
+                    </small>
+                </div>
+                
+                {% if exam.grade_level %}
+                <div class="mb-3">
+                    <span class="badge bg-info">Grade Level: {{ exam.grade_level }}</span>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('main.take_exam', exam_id=exam.id) }}" class="btn btn-primary w-100">
+                    <i class="bi bi-play-circle"></i> Start Practice Exam
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="row">
+    <div class="col-12">
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">
+                <i class="bi bi-info-circle"></i>
+                No Practice Exams Available
+            </h4>
+            <p>There are currently no practice exams available for your institution.</p>
+            <hr>
+            <p class="mb-0">Please contact your instructor or administrator to add practice exams to the system.</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightbulb"></i>
+                    Practice Tips
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check-circle text-success"></i> Take your time to read each question carefully</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Use the process of elimination for multiple-choice questions</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Review your answers before submitting</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Practice regularly to improve your performance</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Focus on areas where you scored lower in previous attempts</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

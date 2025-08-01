@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Exam Results - TSI Practice Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="bi bi-clipboard-check"></i>
+                Exam Results
+            </h2>
+            <a href="{{ url_for('main.dashboard_page') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-house"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card {{ 'border-success' if exam_result.passed else 'border-warning' }}">
+            <div class="card-header {{ 'bg-success text-white' if exam_result.passed else 'bg-warning text-dark' }}">
+                <h4 class="mb-0">
+                    <i class="bi {{ 'bi-check-circle' if exam_result.passed else 'bi-exclamation-triangle' }}"></i>
+                    {{ exam_result.exam.name }}
+                    <span class="float-end">
+                        {{ 'PASSED' if exam_result.passed else 'NEEDS IMPROVEMENT' }}
+                    </span>
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <h5 class="text-{{ 'success' if exam_result.passed else 'warning' }}">
+                            {{ "{:.1f}".format(exam_result.score) }}%
+                        </h5>
+                        <small class="text-muted">Final Score</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h5>{{ exam_result.earned_points }}/{{ exam_result.total_points }}</h5>
+                        <small class="text-muted">Points Earned</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h5>{{ exam_result.time_taken }}min</h5>
+                        <small class="text-muted">Time Taken</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h5>{{ exam_result.exam.passing_score }}%</h5>
+                        <small class="text-muted">Passing Score</small>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar {{ 'bg-success' if exam_result.passed else 'bg-warning' }}" 
+                                 role="progressbar" 
+                                 style="width: {{ exam_result.score }}%">
+                                {{ "{:.1f}".format(exam_result.score) }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-bar-chart"></i>
+                    Performance Summary
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <h3 class="text-success">{{ item_results|selectattr('0.is_correct')|list|length }}</h3>
+                            <small class="text-muted">Correct Answers</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <h3 class="text-danger">{{ item_results|rejectattr('0.is_correct')|list|length }}</h3>
+                            <small class="text-muted">Incorrect Answers</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <h3 class="text-info">{{ item_results|length }}</h3>
+                            <small class="text-muted">Total Questions</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-check"></i>
+                    Detailed Results
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for item_result, question in item_results %}
+                <div class="card mb-3 {{ 'border-success' if item_result.is_correct else 'border-danger' }}">
+                    <div class="card-header {{ 'bg-light-success' if item_result.is_correct else 'bg-light-danger' }}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">
+                                <i class="bi {{ 'bi-check-circle text-success' if item_result.is_correct else 'bi-x-circle text-danger' }}"></i>
+                                Question {{ loop.index }}
+                            </h6>
+                            <span class="badge {{ 'bg-success' if item_result.is_correct else 'bg-danger' }}">
+                                {{ item_result.points_earned }}/{{ question.points }} points
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="fw-bold">{{ question.content }}</p>
+                        
+                        {% if question.question_type == 'multiple_choice' %}
+                        <div class="mt-3">
+                            {% for choice in question.answer_choices.order_by('order_position') %}
+                            <div class="form-check mb-2 
+                                    {{ 'bg-success bg-opacity-25' if choice.is_correct 
+                                    else 'bg-danger bg-opacity-25' if item_result.selected_answer_id == choice.id and not choice.is_correct 
+                                    else '' }}">
+                                <input class="form-check-input" type="radio" disabled
+                                       {{ 'checked' if item_result.selected_answer_id == choice.id else '' }}>
+                                <label class="form-check-label">
+                                    {{ choice.content }}
+                                    {% if choice.is_correct %}
+                                        <i class="bi bi-check-circle text-success"></i> Correct Answer
+                                    {% elif item_result.selected_answer_id == choice.id %}
+                                        <i class="bi bi-x-circle text-danger"></i> Your Answer
+                                    {% endif %}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        {% if question.tags %}
+                        <div class="mt-3">
+                            <small class="text-muted">
+                                <i class="bi bi-tags"></i>
+                                {% for tag in question.tags %}
+                                    <span class="badge bg-light text-dark">{{ tag }}</span>
+                                {% endfor %}
+                            </small>
+                        </div>
+                        {% endif %}
+                        
+                        {% if not item_result.is_correct and question.answer_choices.filter_by(is_correct=True).first().explanation %}
+                        <div class="mt-3 p-3 bg-info bg-opacity-10 rounded">
+                            <h6><i class="bi bi-lightbulb"></i> Explanation:</h6>
+                            <p class="mb-0">{{ question.answer_choices.filter_by(is_correct=True).first().explanation }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{{ url_for('main.practice') }}" class="btn btn-primary me-2">
+            <i class="bi bi-arrow-repeat"></i> Take Another Practice Exam
+        </a>
+        <a href="{{ url_for('main.dashboard_page') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-house"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

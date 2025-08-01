@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Login - TSI Practice Application{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-header text-center bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-mortarboard-fill"></i>
+                    Login
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('main.login_form') }}">
+                    <div class="mb-3">
+                        <label for="tenant_domain" class="form-label">Institution Domain</label>
+                        <input type="text" class="form-control" id="tenant_domain" name="tenant_domain" 
+                               value="demo.university.edu" placeholder="yourschool.edu" required>
+                        <div class="form-text">Enter your institution's domain</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               placeholder="user@demo.university.edu" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-box-arrow-in-right"></i> Sign In
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer">
+                <div class="text-center">
+                    <h6 class="text-muted">Demo Credentials</h6>
+                    <small class="text-muted">
+                        <strong>Admin:</strong> admin@demo.university.edu / admin123<br>
+                        <strong>Student:</strong> student@demo.university.edu / password123
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-info-circle"></i>
+                    Platform Features
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li><i class="bi bi-check-circle text-success"></i> TSIA2 Aligned Content</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Detailed Explanations</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Progress Tracking</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Secure Data Storage</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

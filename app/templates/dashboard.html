@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - TSI Practice Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="bi bi-speedometer2"></i>
+                Dashboard
+            </h2>
+            <div class="text-muted">
+                Welcome back, {{ current_user.get_profile().get('name', 'User') }}!
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Role</h5>
+                        <h3>{{ current_user.role.title() }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-person-badge display-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Institution</h5>
+                        <h6>{{ current_user.tenant.name }}</h6>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-building display-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Last Login</h5>
+                        <h6>{{ current_user.last_login.strftime('%Y-%m-%d %H:%M') if current_user.last_login else 'First time' }}</h6>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-clock display-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Status</h5>
+                        <h6>{{ 'Active' if current_user.is_active else 'Inactive' }}</h6>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-check-circle display-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if current_user.role == 'student' %}
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card professional-card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-journal-check text-primary"></i>
+                    TSI Practice Exams
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">Take comprehensive TSI practice exams for Mathematics and Reading.</p>
+                <a href="{{ url_for('main.practice') }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-play-circle"></i> Start Practice
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card professional-card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-graph-up text-primary"></i>
+                    Progress Tracking
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">View your performance history and track improvement areas.</p>
+                <a href="{{ url_for('main.exam_list') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-list-task"></i> View Results
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if current_user.role == 'admin' %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card professional-card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-speedometer2 text-primary"></i>
+                    Admin Dashboard
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">Access administrative functions and system management.</p>
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-gear"></i> Admin Panel
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card professional-card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-file-earmark-text text-primary"></i>
+                    Create Exam
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">Create new practice exams and assessments for students.</p>
+                <a href="{{ url_for('admin.create_exam_page') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-plus-circle"></i> Create Exam
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card professional-card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-people text-primary"></i>
+                    Manage Students
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">View and manage student accounts and performance.</p>
+                <a href="{{ url_for('admin.manage_students') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-person-gear"></i> Manage Users
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if current_user.role in ['instructor', 'admin'] %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-people"></i>
+                    Student Management
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>Manage student accounts and monitor their progress.</p>
+                <a href="#" class="btn btn-warning">
+                    <i class="bi bi-gear"></i> Manage Students
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-file-earmark-text"></i>
+                    Exam Management
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>Create and manage practice exams and questions.</p>
+                <a href="#" class="btn btn-info">
+                    <i class="bi bi-plus-circle"></i> Create Exam
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-bar-chart"></i>
+                    Analytics
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>View detailed analytics and performance reports.</p>
+                <a href="{{ url_for('main.analytics') }}" class="btn btn-secondary">
+                    <i class="bi bi-graph-up"></i> View Analytics
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-shield-check"></i>
+                    Security & Compliance
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>FERPA Compliance Status</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-check-circle text-success"></i> Data Encryption Active</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Audit Logging Enabled</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Access Controls in Place</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Data Retention Policy Active</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Your Data Rights</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-eye text-info"></i> Right to Access Your Data</li>
+                            <li><i class="bi bi-pencil text-warning"></i> Right to Data Correction</li>
+                            <li><i class="bi bi-trash text-danger"></i> Right to Data Deletion</li>
+                            <li><i class="bi bi-download text-primary"></i> Right to Data Portability</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

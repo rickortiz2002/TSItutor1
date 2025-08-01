@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Create Exam - Admin - TSI Practice Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="bi bi-plus-circle"></i>
+                Create New Exam
+            </h2>
+            <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Admin Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-10 col-xl-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-file-earmark-text"></i>
+                    Exam Details
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.create_exam') }}" id="examForm">
+                    <!-- Basic Exam Information -->
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label for="name" class="form-label">Exam Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" required 
+                                   placeholder="e.g., TSIA2 Mathematics Practice">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="subject" class="form-label">Subject *</label>
+                            <select class="form-select" id="subject" name="subject" required>
+                                <option value="">Select Subject</option>
+                                <option value="Mathematics">Mathematics</option>
+                                <option value="English Language Arts and Reading">English Language Arts and Reading</option>
+                                <option value="Science">Science</option>
+                                <option value="Social Studies">Social Studies</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"
+                                  placeholder="Brief description of the exam content and purpose"></textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="grade_level" class="form-label">Grade Level</label>
+                            <select class="form-select" id="grade_level" name="grade_level">
+                                <option value="College Readiness" selected>College Readiness</option>
+                                <option value="High School">High School</option>
+                                <option value="Middle School">Middle School</option>
+                                <option value="Elementary">Elementary</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="duration_minutes" class="form-label">Duration (minutes)</label>
+                            <input type="number" class="form-control" id="duration_minutes" name="duration_minutes" 
+                                   value="60" min="10" max="300">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="passing_score" class="form-label">Passing Score (%)</label>
+                            <input type="number" class="form-control" id="passing_score" name="passing_score" 
+                                   value="70" min="0" max="100" step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="is_practice" name="is_practice" checked>
+                            <label class="form-check-label" for="is_practice">
+                                Practice Exam (students can retake multiple times)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Questions Section -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="bi bi-question-circle"></i>
+                                Questions
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i>
+                                <strong>Quick Start Options:</strong>
+                                <ul class="mb-0 mt-2">
+                                    <li>Create an exam without questions now and add them later</li>
+                                    <li>Use the question builder below to add questions immediately</li>
+                                    <li>Import questions from JSON format</li>
+                                </ul>
+                            </div>
+
+                            <div class="mb-3">
+                                <button type="button" class="btn btn-outline-primary" id="addQuestionBtn">
+                                    <i class="bi bi-plus"></i> Add Question
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" id="importQuestionsBtn">
+                                    <i class="bi bi-upload"></i> Import JSON
+                                </button>
+                            </div>
+
+                            <div id="questionsContainer">
+                                <!-- Dynamic questions will be added here -->
+                            </div>
+
+                            <!-- Hidden field for JSON data -->
+                            <input type="hidden" id="questions_json" name="questions_json">
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Create Exam
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Question Template (hidden) -->
+<div id="questionTemplate" style="display: none;">
+    <div class="card mb-3 question-card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Question <span class="question-number">1</span></h6>
+                <button type="button" class="btn btn-sm btn-outline-danger remove-question">
+                    <i class="bi bi-trash"></i> Remove
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label">Question Text *</label>
+                <textarea class="form-control question-content" rows="3" required 
+                          placeholder="Enter your question here..."></textarea>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Question Type</label>
+                    <select class="form-select question-type">
+                        <option value="multiple_choice" selected>Multiple Choice</option>
+                        <option value="true_false">True/False</option>
+                        <option value="short_answer">Short Answer</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Points</label>
+                    <input type="number" class="form-control question-points" value="1" min="1" max="10">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Difficulty</label>
+                    <select class="form-select question-difficulty">
+                        <option value="easy">Easy</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="multiple-choice-section">
+                <label class="form-label">Answer Choices</label>
+                <div class="choices-container">
+                    <!-- Answer choices will be added here -->
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary add-choice">
+                    <i class="bi bi-plus"></i> Add Choice
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Choice Template (hidden) -->
+<div id="choiceTemplate" style="display: none;">
+    <div class="input-group mb-2 choice-item">
+        <div class="input-group-text">
+            <input class="form-check-input choice-correct" type="radio" name="correct_answer" value="">
+        </div>
+        <input type="text" class="form-control choice-content" placeholder="Enter answer choice...">
+        <input type="text" class="form-control choice-explanation" placeholder="Explanation (optional)">
+        <button type="button" class="btn btn-outline-danger remove-choice">
+            <i class="bi bi-trash"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let questionCount = 0;
+    let questions = [];
+
+    // Add question functionality
+    document.getElementById('addQuestionBtn').addEventListener('click', function() {
+        addQuestion();
+    });
+
+    // Import questions functionality
+    document.getElementById('importQuestionsBtn').addEventListener('click', function() {
+        const jsonData = prompt('Paste JSON data for questions:');
+        if (jsonData) {
+            try {
+                const importedQuestions = JSON.parse(jsonData);
+                if (Array.isArray(importedQuestions)) {
+                    importedQuestions.forEach(q => addQuestion(q));
+                } else {
+                    alert('Invalid JSON format. Expected an array of questions.');
+                }
+            } catch (e) {
+                alert('Invalid JSON format: ' + e.message);
+            }
+        }
+    });
+
+    // Form submission
+    document.getElementById('examForm').addEventListener('submit', function(e) {
+        collectQuestions();
+    });
+
+    function addQuestion(questionData = null) {
+        questionCount++;
+        const template = document.getElementById('questionTemplate').cloneNode(true);
+        template.style.display = 'block';
+        template.id = 'question_' + questionCount;
+        
+        // Update question number
+        template.querySelector('.question-number').textContent = questionCount;
+        
+        // Set up remove functionality
+        template.querySelector('.remove-question').addEventListener('click', function() {
+            template.remove();
+            updateQuestionNumbers();
+        });
+
+        // Set up add choice functionality
+        template.querySelector('.add-choice').addEventListener('click', function() {
+            addChoice(template);
+        });
+
+        // Pre-populate if data provided
+        if (questionData) {
+            template.querySelector('.question-content').value = questionData.content || '';
+            template.querySelector('.question-type').value = questionData.type || 'multiple_choice';
+            template.querySelector('.question-points').value = questionData.points || 1;
+            template.querySelector('.question-difficulty').value = questionData.difficulty || 'medium';
+            
+            if (questionData.choices) {
+                questionData.choices.forEach(choice => {
+                    addChoice(template, choice);
+                });
+            }
+        } else {
+            // Add default choices for new questions
+            addChoice(template);
+            addChoice(template);
+            addChoice(template);
+            addChoice(template);
+        }
+
+        document.getElementById('questionsContainer').appendChild(template);
+    }
+
+    function addChoice(questionElement, choiceData = null) {
+        const choicesContainer = questionElement.querySelector('.choices-container');
+        const template = document.getElementById('choiceTemplate').cloneNode(true);
+        template.style.display = 'block';
+        template.id = '';
+        
+        const radioName = 'correct_' + questionElement.id;
+        template.querySelector('.choice-correct').name = radioName;
+        
+        // Set up remove functionality
+        template.querySelector('.remove-choice').addEventListener('click', function() {
+            template.remove();
+        });
+
+        // Pre-populate if data provided
+        if (choiceData) {
+            template.querySelector('.choice-content').value = choiceData.content || '';
+            template.querySelector('.choice-explanation').value = choiceData.explanation || '';
+            template.querySelector('.choice-correct').checked = choiceData.is_correct || false;
+        }
+
+        choicesContainer.appendChild(template);
+    }
+
+    function updateQuestionNumbers() {
+        const questions = document.querySelectorAll('.question-card');
+        questions.forEach((q, index) => {
+            q.querySelector('.question-number').textContent = index + 1;
+        });
+        questionCount = questions.length;
+    }
+
+    function collectQuestions() {
+        const questions = [];
+        document.querySelectorAll('.question-card').forEach(questionElement => {
+            const choices = [];
+            questionElement.querySelectorAll('.choice-item').forEach(choiceElement => {
+                choices.push({
+                    content: choiceElement.querySelector('.choice-content').value,
+                    explanation: choiceElement.querySelector('.choice-explanation').value,
+                    is_correct: choiceElement.querySelector('.choice-correct').checked
+                });
+            });
+
+            questions.push({
+                content: questionElement.querySelector('.question-content').value,
+                type: questionElement.querySelector('.question-type').value,
+                points: parseInt(questionElement.querySelector('.question-points').value),
+                difficulty: questionElement.querySelector('.question-difficulty').value,
+                choices: choices
+            });
+        });
+
+        document.getElementById('questions_json').value = JSON.stringify(questions);
+    }
+});
+</script>
+{% endblock %}

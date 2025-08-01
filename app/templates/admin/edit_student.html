@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Student - Admin - TSI Practice Application{% endblock %}
+
+{% block content %}
+{% set profile = student.get_profile() %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="bi bi-pencil"></i>
+                Edit User: {{ profile.get('name', 'Student') }}
+            </h2>
+            <a href="{{ url_for('admin.view_student', user_id=student.id) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Profile
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-person-gear"></i>
+                    User Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.edit_student', user_id=student.id) }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ profile.get('name', '') }}" placeholder="Enter student's full name">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="role" class="form-label">User Role</label>
+                        <select class="form-select" id="role" name="role">
+                            <option value="student" {% if student.role == 'student' %}selected{% endif %}>Student</option>
+                            <option value="instructor" {% if student.role == 'instructor' %}selected{% endif %}>Instructor</option>
+                            <option value="admin" {% if student.role == 'admin' %}selected{% endif %}>Administrator</option>
+                        </select>
+                        <div class="form-text">
+                            <strong>Note:</strong> Changing roles affects what the user can access in the system.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="is_active" name="is_active" 
+                                   {% if student.is_active %}checked{% endif %}>
+                            <label class="form-check-label" for="is_active">
+                                Account Active
+                            </label>
+                        </div>
+                        <div class="form-text">
+                            Inactive accounts cannot log in or access the system.
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label">New Password (Optional)</label>
+                        <input type="password" class="form-control" id="new_password" name="new_password" 
+                               minlength="8" placeholder="Leave blank to keep current password">
+                        <div class="form-text">
+                            Only enter a new password if you want to change it. 
+                            The user will need to use this new password to log in.
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <h6><i class="bi bi-exclamation-triangle"></i> Important Notes</h6>
+                        <ul class="mb-0">
+                            <li>Changes to user roles take effect immediately</li>
+                            <li>Password changes will require the user to log in again</li>
+                            <li>Deactivating an account will log the user out</li>
+                            <li>All changes are logged for FERPA compliance</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin.view_student', user_id=student.id) }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Current Information -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-info-circle"></i>
+                    Current Information
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>User ID:</strong><br>
+                    <span class="font-monospace">{{ student.id }}</span>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Email Domain:</strong><br>
+                    <span class="badge bg-info">
+                        {{ profile.get('email', '').split('@')[-1] if profile.get('email') else 'N/A' }}
+                    </span>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Account Created:</strong><br>
+                    {{ student.created_at.strftime("%B %d, %Y") }}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Last Login:</strong><br>
+                    {% if student.last_login %}
+                        {{ student.last_login.strftime("%B %d, %Y at %I:%M %p") }}
+                    {% else %}
+                        <span class="text-muted">Never</span>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Exams Taken:</strong><br>
+                    <span class="badge bg-primary">{{ student.exam_results.count() }}</span>
+                </div>
+                
+                {% if student.is_locked() %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-lock"></i>
+                    <strong>Account Locked</strong><br>
+                    <small>Due to failed login attempts until {{ student.locked_until.strftime("%I:%M %p") }}</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Security Actions -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-shield"></i>
+                    Security Actions
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if student.is_locked() %}
+                        <button type="button" class="btn btn-outline-warning btn-sm" 
+                                onclick="alert('Account unlock functionality would be implemented here')">
+                            <i class="bi bi-unlock"></i> Unlock Account
+                        </button>
+                    {% endif %}
+                    
+                    {% if student.failed_login_attempts > 0 %}
+                        <button type="button" class="btn btn-outline-info btn-sm" 
+                                onclick="alert('Reset failed attempts functionality would be implemented here')">
+                            <i class="bi bi-arrow-counterclockwise"></i> Reset Failed Attempts
+                        </button>
+                    {% endif %}
+                    
+                    <button type="button" class="btn btn-outline-secondary btn-sm" 
+                            onclick="alert('Force logout functionality would be implemented here')">
+                        <i class="bi bi-door-open"></i> Force Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FERPA Compliance -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-shield-check"></i>
+                    FERPA Status
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>Consent:</strong>
+                    {% if student.consent_given %}
+                        <span class="badge bg-success">Given</span>
+                    {% else %}
+                        <span class="badge bg-warning">Pending</span>
+                    {% endif %}
+                </div>
+                
+                {% if student.consent_date %}
+                <div class="mb-2">
+                    <strong>Consent Date:</strong><br>
+                    <small>{{ student.consent_date.strftime("%B %d, %Y") }}</small>
+                </div>
+                {% endif %}
+                
+                <small class="text-muted">
+                    All modifications to this user are logged for compliance purposes.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

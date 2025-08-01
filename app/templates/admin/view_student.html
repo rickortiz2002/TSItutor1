@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}View Student - Admin - TSI Practice Application{% endblock %}
+
+{% block content %}
+{% set profile = student.get_profile() %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="bi bi-person"></i>
+                {{ profile.get('name', 'Student') }} - Profile
+            </h2>
+            <div class="btn-group" role="group">
+                <a href="{{ url_for('admin.edit_student_page', user_id=student.id) }}" class="btn btn-primary">
+                    <i class="bi bi-pencil"></i> Edit Student
+                </a>
+                <a href="{{ url_for('admin.manage_students') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Students
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Student Information -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-person-card"></i>
+                    Student Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Name:</strong><br>
+                    {{ profile.get('name', 'N/A') }}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Email Domain:</strong><br>
+                    <span class="badge bg-info">
+                        {{ profile.get('email', '').split('@')[-1] if profile.get('email') else 'N/A' }}
+                    </span>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Role:</strong><br>
+                    {% if student.role == 'admin' %}
+                        <span class="badge bg-danger">Administrator</span>
+                    {% elif student.role == 'instructor' %}
+                        <span class="badge bg-warning">Instructor</span>
+                    {% else %}
+                        <span class="badge bg-primary">Student</span>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Status:</strong><br>
+                    {% if student.is_active %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                    {% if student.is_locked() %}
+                        <br><span class="badge bg-danger mt-1">Account Locked</span>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Account Created:</strong><br>
+                    {{ student.created_at.strftime("%B %d, %Y at %I:%M %p") }}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Last Login:</strong><br>
+                    {% if student.last_login %}
+                        {{ student.last_login.strftime("%B %d, %Y at %I:%M %p") }}
+                    {% else %}
+                        <span class="text-muted">Never logged in</span>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Failed Login Attempts:</strong><br>
+                    <span class="badge bg-{% if student.failed_login_attempts > 3 %}warning{% else %}success{% endif %}">
+                        {{ student.failed_login_attempts }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- FERPA Compliance Info -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-shield-check"></i>
+                    FERPA Compliance
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Consent Status:</strong><br>
+                    {% if student.consent_given %}
+                        <span class="badge bg-success">
+                            <i class="bi bi-check-circle"></i> Consent Given
+                        </span>
+                    {% else %}
+                        <span class="badge bg-warning">
+                            <i class="bi bi-exclamation-triangle"></i> Consent Pending
+                        </span>
+                    {% endif %}
+                </div>
+                
+                {% if student.consent_date %}
+                <div class="mb-3">
+                    <strong>Consent Date:</strong><br>
+                    {{ student.consent_date.strftime("%B %d, %Y") }}
+                </div>
+                {% endif %}
+                
+                <div class="mb-0">
+                    <small class="text-muted">
+                        All access to this student's data is logged and monitored for FERPA compliance.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Performance Statistics -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-graph-up"></i>
+                    Performance Statistics
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 class="text-primary">{{ stats.total_exams }}</h3>
+                            <small class="text-muted">Total Exams Taken</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 class="text-success">{{ stats.passed_exams }}</h3>
+                            <small class="text-muted">Exams Passed</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 class="text-info">{{ "{:.1f}".format(stats.pass_rate) }}%</h3>
+                            <small class="text-muted">Pass Rate</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 class="text-warning">{{ "{:.1f}".format(stats.avg_score) }}%</h3>
+                            <small class="text-muted">Average Score</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Exam Results -->
+        {% if exam_results %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-check"></i>
+                    Exam Results History
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Exam Name</th>
+                                <th>Score</th>
+                                <th>Status</th>
+                                <th>Time Taken</th>
+                                <th>Completed Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in exam_results %}
+                            <tr>
+                                <td>
+                                    <strong>{{ result.exam.name }}</strong>
+                                    <br><small class="text-muted">{{ result.exam.subject }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if result.passed else 'warning' }}">
+                                        {{ "{:.1f}".format(result.score) }}%
+                                    </span>
+                                    <br><small class="text-muted">{{ result.earned_points }}/{{ result.total_points }} pts</small>
+                                </td>
+                                <td>
+                                    {% if result.passed %}
+                                        <span class="badge bg-success">Passed</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Needs Improvement</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ result.time_taken }} min</td>
+                                <td>
+                                    {% if result.completed_at %}
+                                        {{ result.completed_at.strftime("%Y-%m-%d %H:%M") }}
+                                    {% else %}
+                                        <span class="text-muted">In Progress</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if result.completed_at %}
+                                        <a href="{{ url_for('main.exam_results', result_id=result.id) }}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View Details
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card mt-4">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-clipboard-x display-4 text-muted"></i>
+                <h5 class="mt-3">No Exam Results</h5>
+                <p class="text-muted">This student hasn't taken any exams yet.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Data Export/Privacy Options (for admin) -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="bi bi-shield-lock"></i>
+                    FERPA Data Management
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">
+                    As an administrator, you can manage this student's data in compliance with FERPA regulations:
+                </p>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-info" onclick="alert('Data export functionality would be implemented here')">
+                        <i class="bi bi-download"></i> Export Student Data
+                    </button>
+                    <button type="button" class="btn btn-outline-warning" onclick="alert('Consent management functionality would be implemented here')">
+                        <i class="bi bi-person-check"></i> Manage Consent
+                    </button>
+                    <button type="button" class="btn btn-outline-danger" onclick="alert('Data retention management functionality would be implemented here')">
+                        <i class="bi bi-calendar-x"></i> Schedule Data Retention
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
